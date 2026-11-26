@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beyond the Battery · Group 1 Survey</title>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+@property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
+:root{--ink:#14232b;--mid:#2f6f6a;--sun:#f0b847;--paper:#f7edd3;--red:#d94f30;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:#2a1f1a radial-gradient(#3b2d25 1.5px,transparent 1.5px) 0 0/8px 8px;font-family:'VT323',ui-monospace,Menlo,monospace;user-select:none;padding:14px 10px 30px}
+#con{max-width:440px;margin:0 auto;background:#e6dabf;border-radius:10px 10px 64px 10px;padding:14px 14px 26px;box-shadow:0 0 0 4px #b9a97f,10px 10px 0 #0007}
+.top{display:flex;justify-content:space-between;align-items:center;font:700 11px 'Silkscreen',monospace;color:var(--red);margin-bottom:8px;letter-spacing:1px}
+.top i{font-style:normal;color:#5b5066}
+.led{width:8px;height:8px;background:#d33;box-shadow:0 0 6px #f55;animation:led 2s steps(2) infinite}
+@keyframes led{50%{background:#611;box-shadow:none}}
+#bez{background:#5b5066;padding:14px 16px 10px;border-radius:6px 6px 34px 6px}
+#bez small{display:block;color:#cbb;font:10px 'Silkscreen',monospace;text-align:center;margin-top:8px;letter-spacing:1px}
+#scr{background:var(--ink);border:3px solid #000;color:var(--paper);font-size:21px;line-height:1.1;overflow:hidden;position:relative}
+#scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 3px)}
+canvas{width:100%;display:block;image-rendering:pixelated;border-bottom:3px solid #000}
+#hud{display:flex;justify-content:space-between;background:#0b161b;color:var(--sun);font:700 9px 'Silkscreen',monospace;padding:5px 8px}
+#body{min-height:300px;padding:10px}
+.pg{will-change:transform}
+h2{font:700 15px/1.3 'Silkscreen',monospace;color:var(--sun);margin:0 0 4px;text-transform:uppercase}
+.sub{color:#a9c3bd;margin-bottom:8px}
+.row{padding:3px 8px;border:2px solid transparent;cursor:pointer}
+.row.hl{border-color:var(--sun)}.row.hl::after{content:" ◀";animation:bl .5s steps(2) infinite}
+.row.sel{background:var(--sun);color:var(--ink)}
+.row::before{content:"□ "}.row.sel::before{content:"■ "}
+.m::before,.m.sel::before{content:"▶ "}
+@keyframes bl{50%{opacity:0}}
+.blk{display:flex;gap:6px;margin:14px 0 6px}
+.blk b{flex:1;height:34px;border:3px solid #5d7f7a;cursor:pointer}
+.blk b.on{background:var(--sun);border-color:var(--paper)}
+.blk b.hl{outline:2px dashed var(--paper);outline-offset:2px}
+.lb{display:flex;justify-content:space-between;color:#a9c3bd;font-size:17px}
+input[type=text]{width:100%;margin:12px 0;font:24px 'VT323',monospace;background:#0b161b;color:var(--paper);border:3px solid var(--sun);padding:6px 8px;outline:0;border-radius:0}
+input[type=range]{width:100%;accent-color:var(--sun);margin:8px 0}
+.big{font:700 28px 'Silkscreen',monospace;color:var(--paper);text-align:center}
+.title{font:700 clamp(34px,11vw,48px)/1 'Silkscreen',monospace;color:var(--paper);text-shadow:3px 3px 0 var(--red),6px 6px 0 var(--mid);margin:8px 0 14px}
+.res div{display:flex;justify-content:space-between;gap:10px;border-bottom:2px dotted #3d5a58}
+.res b{font-weight:400;color:var(--sun);text-align:right}
+.mt{height:18px;border:3px solid var(--paper);margin:6px 0 10px;background:#0b161b}
+.mt i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--sun) 0 10px,transparent 10px 13px);transition:width 1.5s steps(16)}
+.how{font:700 9px/1.6 'Silkscreen',monospace;color:#5b5066;text-align:center;margin:14px 0 8px}
+.how b{color:var(--red)}
+.ctl{display:flex;gap:12px}
+.cb{flex:1;font:700 15px 'Silkscreen',monospace;border:0;padding:16px 4px;cursor:pointer;box-shadow:0 5px 0 #0005;color:#fff}
+.cb:active{transform:translateY(4px);box-shadow:0 1px 0 #0005}
+.back{background:#8c7b9c}.next{background:var(--red)}
+.next.off{opacity:.4}.next.rdy{animation:rd .7s steps(2) infinite}
+@keyframes rd{50%{background:#ff7a4d;transform:scale(1.04)}}
+.mid{display:flex;justify-content:center;margin-top:14px}
+.pill{font:700 9px 'Silkscreen',monospace;color:#5b5066;background:#b9ae94;border:0;border-radius:10px;padding:6px 12px;cursor:pointer}
+.scroll{max-height:250px;overflow:auto;border:3px solid #3d5a58;padding:8px;background:#0b161b;font-size:19px;line-height:1.05}
+.scroll p{margin:0 0 8px}
+.scroll::-webkit-scrollbar{width:10px}.scroll::-webkit-scrollbar-thumb{background:var(--sun)}
+.hint{font:700 9px 'Silkscreen',monospace;color:var(--sun);margin-top:10px;animation:bl 1s steps(2) infinite}
+.pm{display:flex;gap:8px;margin:6px 0}
+.pm button{flex:1;font:700 20px 'Silkscreen',monospace;background:var(--mid);color:var(--paper);border:3px solid var(--paper);padding:8px;cursor:pointer}
+.shake{animation:sh .3s steps(2)}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.px{position:fixed;width:8px;height:8px;z-index:9;pointer-events:none}
+.e0{animation:e0 .7s steps(8) both}@keyframes e0{from{clip-path:circle(0)}to{clip-path:circle(80%)}}
+.e1{animation:e1 .6s steps(1) both}@keyframes e1{0%{transform:translate(-26px,6px);filter:hue-rotate(90deg)}25%{transform:translate(20px,-5px)}50%{transform:translate(-10px,3px);filter:invert(1)}75%{transform:translate(6px,0)}100%{transform:none;filter:none}}
+.e2{animation:e2 .6s steps(6) both}@keyframes e2{from{transform:perspective(500px) rotateY(90deg)}to{transform:none}}
+.e3{animation:e3 .6s steps(6) both}@keyframes e3{from{transform:scale(.05)}to{transform:none}}
+.e4{animation:e4 .8s steps(10) both}@keyframes e4{0%{transform:translateY(-150%)}60%{transform:none}78%{transform:translateY(-26px)}100%{transform:none}}
+.e5{animation:e5 .7s steps(7) both}@keyframes e5{from{transform:translateY(100%) skewY(8deg)}to{transform:none}}
+.e6{animation:e6 .6s steps(6) both}@keyframes e6{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+.e7{--p:0%;animation:e7 .7s steps(8) both;-webkit-mask:linear-gradient(#000 var(--p),transparent 0) 0 0/100% 22px;mask:linear-gradient(#000 var(--p),transparent 0) 0 0/100% 22px}@keyframes e7{to{--p:100%}}
+.e8{animation:e8 .7s steps(7) both}@keyframes e8{from{transform:rotate(-360deg) scale(0)}to{transform:none}}
+.e9{animation:e9 .6s steps(6) both}@keyframes e9{0%{transform:translateX(120%)}70%{transform:translateX(-14px)}100%{transform:none}}
+.x0{animation:x0 .45s steps(6) both}@keyframes x0{to{clip-path:circle(0)}}
+.x1{animation:x1 .45s steps(6) both}@keyframes x1{to{transform:translateX(-130%)}}
+.x2{animation:x2 .45s steps(5) both}@keyframes x2{to{transform:perspective(500px) rotateX(90deg)}}
+.x3{animation:x3 .45s steps(6) both}@keyframes x3{to{transform:translateY(130%) rotate(14deg)}}
+.x4{animation:x4 .45s steps(6) both}@keyframes x4{to{transform:scale(2.2);opacity:0}}
+.x5{animation:x5 .45s steps(6) both}@keyframes x5{to{transform:rotate(200deg) scale(0)}}
+.x6{animation:x6 .45s steps(1) both}@keyframes x6{0%{filter:invert(1);transform:translate(8px,0)}50%{transform:translate(-18px,4px);opacity:.5}100%{opacity:0}}
+.x7{animation:x7 .45s steps(6) both}@keyframes x7{to{transform:scaleY(.02)}}
+.x8{animation:x8 .45s steps(6) both}@keyframes x8{to{clip-path:inset(0 0 100% 0)}}
+.x9{animation:x9 .45s steps(6) both}@keyframes x9{to{transform:translateY(-130%) scale(.6)}}
+@media(prefers-reduced-motion:reduce){.pg{animation-duration:.01s!important}}
+.sp{margin:8px 0 0!important}
+.gi{margin:8px 0;border-bottom:2px dotted #3d5a58;padding-bottom:6px}.gt{font-size:18px;line-height:1;margin-bottom:5px}
+.gb{display:flex;gap:3px}.gb button{flex:1;font:700 7px 'Silkscreen',monospace;padding:9px 0;background:#0b161b;color:#a9c3bd;border:2px solid #3d5a58;cursor:pointer}
+.gb button.on{background:var(--sun);color:var(--ink);border-color:var(--paper)}
+</style></head><body>
+<div id="con">
+ <div class="top"><span>GROUP 1 <i>· WI-FI ADVANCE</i></span><span class="led"></span></div>
+ <div id="bez"><div id="scr"><canvas id="cv" width="160" height="56"></canvas><div id="hud"><span id="h1"></span><span id="h2"></span><span id="h3"></span></div><div id="body"></div></div><small>SCREEN TIME · BATTERY · STATS</small></div>
+ <div class="how">HOW TO PLAY: <b>1)</b> TAP YOUR ANSWER &nbsp;<b>2)</b> PRESS <b>NEXT</b></div>
+ <div class="ctl"><button class="cb back" id="bB">◀ BACK</button><button class="cb next off" id="bA">NEXT ▶</button></div>
+ <div class="mid"><button class="pill" id="bM">SOUND: ON</button></div>
+</div>
+<script>
+/* PASTE your Google Apps Script web app URL between the quotes (see setup steps) */
+const SHEET_URL='https://script.google.com/a/macros/g.batstate-u.edu.ph/s/AKfycbx9HW72LhBY-6Ur8k47TWmmfBkiqxSVWKuUJ__IsHUQVbRUKyq1ktvALYgzllG6HsCNPQ/exec';
+const F=['Always','Often','Sometimes','Rarely','Never'],YN=['Yes','No'];
+const Q=[
+{t:'text',h:'Your name?',s:'Before we start: what’s your name? Prefer privacy? Tap ANONYMOUS.',anon:1},
+{t:'one',h:'Year level',s:'1. What year are you in college?',o:['1st year','2nd year','3rd year','4th year']},
+{t:'range',h:'Charging',s:'2. How many times did you charge your phone that day?',min:0,max:8,step:1,def:1,u:'x'},
+{t:'one',h:'Charge & use',s:'3. Do you use your phone while charging?',o:YN},
+{t:'one',h:'Phone brand',s:'4. What is your smartphone brand?',o:['Samsung','Apple (iPhone)','Oppo','Vivo','Xiaomi / Redmi','Realme','Infinix','Tecno','Other'],other:1},
+{t:'one',h:'Main activity',s:'5. What did you primarily use your smartphone for that day?',o:['Social Media','Online Gaming','Video Streaming','Academic Activities','Messaging and Calling','Web Browsing','Photography and Videography','Other'],other:1},
+{t:'range',h:'Battery life',s:'6. How many hours does your battery typically last before you need to recharge?',min:1,max:24,step:.5,def:8,u:' HRS'},
+{t:'one',h:'Screen-on time',s:'7. Total screen-on time yesterday, based on your device’s usage statistics?',o:['Under 3 hours','3 - 5 hours','6 - 8 hours','More than 8 hours']},
+{t:'range',h:'Battery used',s:'8. Your total battery consumption yesterday (% used)?',min:0,max:100,step:1,def:60,u:'%'},
+{t:'grid',h:'Your habits',s:'9. How often do you engage in these habits?',g:['I use my phone for heavy tasks (gaming, video streaming) while plugged in and charging.','I leave my phone plugged in overnight while I sleep.','I let my battery drop below 15% (or die) before plugging it in.','I keep my brightness at max or near-max indoors.','I frequently close background apps, thinking it saves battery.','I regularly check “Battery Usage” settings to see which apps use the most power.']},
+{t:'one',h:'Critically low?',s:'10. Do you use your phone until its battery reaches a critically low percentage?',o:YN},
+{t:'one',h:'Idle drain',s:'11. Do you experience rapid battery drain even when your phone is not being used?',o:YN},
+{t:'one',h:'Phone age',s:'12. How long have you been using your current smartphone?',o:['Less than 6 months','6 months to less than 1 year','1 year to less than 2 years','2 years to less than 3 years','3 years or more']},
+{t:'one',h:'Brightness',s:'13. What screen brightness do you typically use?',o:['Low (0-25%)','Moderate (26-50%)','High (51-75%)','Very High (76-100%)','Automatic Brightness']},
+{t:'one',h:'Battery saver',s:'14. How often do you enable battery-saving or low power mode?',o:F},
+{t:'one',h:'Connection',s:'15. What type of internet connection do you primarily use?',o:['Wi-Fi','Mobile Data (4G/LTE)','Mobile Data (5G)','Both Wi-Fi and Mobile Data','Neither (Offline)']}];
+const MID=[2,4,7,10];
+const A={},$=s=>document.querySelector(s),body=$('#body'),P={ink:'#14232b',mid:'#2f6f6a',sun:'#f0b847',paper:'#f7edd3',red:'#d94f30'};
+let idx=-1,busy=false,tn=0,snd=true,ac,hop=0;
+function beep(f=520,d=.07,t='square'){if(!snd)return;try{ac=ac||new(AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const ok=i=>{const q=Q[i],a=A[i];if(q.t=='grid')return a&&q.g.every((_,k)=>a[k]);if(a===undefined||a==='')return false;if(q.other&&a==='Other')return !!A['o'+i];return true};
+/* scene */
+const PL=[['..hhh..','.hhhhh.','..fff..','.ttttt.','ttttttt','.ttttt.','..l.l..','..l.l..'],['..hhh..','.hhhhh.','..fff..','.ttttt.','ttttttt','.ttttt.','.l...l.','l.....l']],PC={h:P.sun,f:P.paper,t:P.red,l:'#4fb3a8'};
+const ICON=[['.r.r.','rrrrr','rrrrr','.rrr.','..r..'],['ppppp','p...p','p...p','ppppp','.p...'],['s....','sss..','sssss','sss..','s....']],IC={r:'#ff5a7a',p:P.paper,s:'#58ff7a'};
+const cv=$('#cv'),cx=cv.getContext('2d');let px=8,bl=100,fr=0;
+function spr(s,x,y,m){s.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!='.'){cx.fillStyle=m[c];cx.fillRect(x+i,y+j,1,1)}}))}
+function draw(){fr++;const W=160,H=56,hrs=ok(7)?MID[Q[7].o.indexOf(A[7])]:2,tb=ok(8)?100-A[8]:100;
+cx.fillStyle=P.ink;cx.fillRect(0,0,W,H);
+for(let i=0;i<14;i++){cx.fillStyle=i%3?'#1d3640':'#fff6';cx.fillRect((i*37+fr*(i%2?.05:.1))%W,(i*13)%22,1,1)}
+cx.fillStyle=P.mid;cx.fillRect(0,46,W,10);cx.fillStyle='#265a56';for(let i=0;i<W;i+=8)cx.fillRect(i,50+(i/8%2)*3,4,1);
+bl+=(tb-bl)*.04;const lv=bl/100,col=lv>.5?'#58ff7a':lv>.2?P.sun:P.red;
+const gl=.12+.08*Math.sin(fr/12);cx.globalAlpha=gl*lv*2;cx.fillStyle=P.sun;cx.fillRect(108,2,46,46);cx.globalAlpha=1;
+cx.fillStyle='#e6dabf';cx.fillRect(116,5,30,42);cx.fillStyle='#b9a97f';cx.fillRect(116,45,30,2);cx.fillStyle='#0e1a20';cx.fillRect(118,8,26,34);cx.fillStyle='#e6dabf';cx.fillRect(127,5,8,2);
+cx.fillStyle=P.paper;cx.fillRect(122,19,18,10);cx.fillRect(140,22,2,4);cx.fillStyle='#0e1a20';cx.fillRect(123,20,16,8);
+const w=Math.round(14*lv);cx.fillStyle=(lv<.2&&(fr>>4)&1)?'#0e1a20':col;cx.fillRect(124,21,w,6);
+cx.fillStyle='#1d3640';cx.fillRect(121,11,20,2);cx.fillRect(121,33,12,2);cx.fillRect(121,37,16,2);
+if(lv<.25&&(fr>>3)&1){cx.fillStyle=P.sun;[[132,12],[131,14],[130,16],[131,16],[132,16],[130,18],[129,20]].forEach(p=>cx.fillRect(p[0],p[1]-2,2,2))}
+const n=Math.min(8,1+Math.floor(hrs/2));for(let k=0;k<n;k++){const t=(fr*.7+k*17)%72,x=114-t*.9,y=24-Math.sin(t/72*Math.PI)*16+(k%3)*3;if(x>px+8&&y>-4){cx.globalAlpha=Math.min(1,(72-t)/20);spr(ICON[k%3],Math.round(x),Math.round(y),IC);cx.globalAlpha=1}}
+const tx=6+Math.min(1,hrs/16)*88,mv=Math.abs(tx-px)>.4;px+=(tx-px)*.05;if(hop>0)hop--;
+const X=Math.round(px),Y=38-(hop>0?Math.round(Math.sin(hop/12*Math.PI)*8):0);
+cx.fillStyle='#0004';cx.fillRect(X,46,7,1);spr(PL[mv&&(fr>>3)&1?1:0],X,Y,PC);
+if(fr%6==0){$('#h1').textContent='BAT '+Math.round(bl)+'%';$('#h2').textContent='SCREEN '+hrs+'H';$('#h3').textContent=idx<0?'LV --':idx>=Q.length?'CLEAR!':'LV '+String(idx+1).padStart(2,'0')+'/'+Q.length}
+requestAnimationFrame(draw)}
+/* views */
+function show(html,fn){const o=body.firstElementChild,n=tn++%10;const put=()=>{body.innerHTML='';const d=document.createElement('div');d.className='pg e'+n;d.innerHTML=html;body.appendChild(d);busy=false;fn&&fn(d)};if(o){busy=true;o.className='pg x'+((tn+3)%10);setTimeout(put,460)}else put()}
+function typeH(el,t){let i=0;el.textContent='';const iv=setInterval(()=>{el.textContent=t.slice(0,++i);if(i%2)beep(260+Math.random()*180,.02);if(i>=t.length)clearInterval(iv)},26)}
+function btn(){const b=$('#bA'),last=idx==Q.length-1;b.textContent=idx<0?'START ▶':last?'FINISH ★':idx>=Q.length?'RESTART ↻':'NEXT ▶';const r=idx<0||idx>=Q.length||ok(idx);b.classList.toggle('off',!r);b.classList.toggle('rdy',r);$('#bB').style.visibility=idx<0?'hidden':'visible'}
+function view(){btn();if(idx<0)intro();else if(idx>=Q.length)result();else ask()}
+function go(d){if(busy)return;if(d>0&&idx>=0&&idx<Q.length&&!ok(idx)){const b=$('#bA');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),300);beep(150,.15,'sawtooth');return}
+if(d>0&&idx>=Q.length){for(const k in A)delete A[k];idx=-1;bl=100;px=8;hop=12;beep(500);return view()}
+const n=idx+d;if(n<-1||n>Q.length)return;idx=n;hop=12;beep(d>0?780:420,.1);view()}
+function intro(){show(`<h2 style="font-size:19px;line-height:1.25;text-shadow:2px 2px 0 var(--red)">Beyond the Battery</h2><div class="sub" style="font-size:17px">A Statistical Analysis of the Relationship Between Smartphone Screen Time and Battery Consumption Among College Students</div><div class="scroll"><p>Good day!</p><p>Our group would like to conduct a statistical investigation entitled “Beyond the Battery: A Statistical Analysis of the Relationship Between Smartphone Screen Time and Battery Consumption Among College Students.”</p><p>This survey aims to gather information about college students’ smartphone usage habits, particularly their average daily screen time and the amount of battery consumed during regular smartphone use. It seeks to determine how many hours students spend using their smartphones daily and examine their battery consumption patterns throughout the day. Furthermore, this study aims to explore whether there is a significant relationship between the duration of smartphone screen time and the rate of battery consumption among college students.</p><p>The responses will be utilized for the application of descriptive statistics, normal distribution, correlation, and linear regression as part of our academic requirements.</p><p>Participation in this survey is entirely voluntary. All information provided will be treated confidentially and used strictly for academic purposes only. We kindly ask you to answer each question honestly and provide information based on your actual smartphone usage and battery consumption experiences.</p><p>Your participation and cooperation are greatly appreciated.</p><p>Thank you for your time and valuable contribution!</p><p style="color:var(--sun)">— Group 1</p></div><div class="hint">▼ SCROLL TO READ, THEN PRESS START ▼</div>`)}
+function ask(){const i=idx,q=Q[i];let b='';
+if(q.t=='one')b=q.o.map((o,k)=>`<div class="row" data-k="${k}">${o}</div>`).join('')+(q.other?'<input type="text" id="sp" class="sp" maxlength="30" placeholder="SPECIFY: TAP HERE & TYPE" style="display:none">':'');
+if(q.t=='text')b='<input type="text" id="in" maxlength="20" placeholder="TAP HERE & TYPE" autocomplete="off"><div class="row m" id="an">ANONYMOUS (HIDE MY NAME)</div>';
+if(q.t=='grid')b=q.g.map((t,k)=>`<div class="gi"><div class="gt">${t}</div><div class="gb">${F.map((f,j)=>`<button data-k="${k}" data-j="${j}">${['ALWAYS','OFTEN','SOME','RARE','NEVER'][j]}</button>`).join('')}</div></div>`).join('');
+if(q.t=='range'){if(!ok(i))A[i]=q.def;b=`<div class="big" id="rv"></div><div class="pm"><button id="mn">−</button><button id="pl">+</button></div><input type="range" id="rg" min="${q.min}" max="${q.max}" step="${q.step}" value="${A[i]}"><div class="lb"><span>${q.min}</span><span>DRAG OR TAP − / +</span><span>${q.max}</span></div>`}
+const tip=q.t=='text'?'TYPE YOUR NAME OR TAP ANONYMOUS':q.t=='one'?'TAP ONE ANSWER'+(q.other?' (IF OTHER, TYPE IT)':''):q.t=='grid'?'TAP ONE ANSWER FOR EACH HABIT':'SET THE VALUE, THEN PRESS NEXT';
+show(`<h2 id="h"></h2><div class="sub">${q.s}</div>${b}<div class="hint">${tip}</div>`,d=>{typeH(d.querySelector('#h'),q.h);
+if(q.t=='text'){const n=d.querySelector('#in');n.value=A[i]||'';n.oninput=()=>{A[i]=n.value.trim();btn();beep(400,.02)};n.onkeydown=e=>{if(e.key=='Enter')go(1)};d.querySelector('#an').onclick=()=>{A[i]='Anonymous';n.value='Anonymous';btn();beep(660,.1);hop=10}}
+if(q.t=='range'){const r=d.querySelector('#rg'),v=d.querySelector('#rv'),set=x=>{r.value=x;A[i]=+r.value;v.textContent=A[i]+q.u;beep(200+A[i]*(q.max>50?3:20),.03)};set(A[i]);r.oninput=()=>set(r.value);d.querySelector('#mn').onclick=()=>set(+r.value-q.step*(q.max>50?5:1));d.querySelector('#pl').onclick=()=>set(+r.value+q.step*(q.max>50?5:1))}
+d.querySelectorAll('.row[data-k]').forEach(r=>r.onclick=()=>{A[i]=q.o[r.dataset.k];paint();btn();hop=10;beep(660,.1);if(q.other&&A[i]=='Other')d.querySelector('#sp').focus()});
+const sp=d.querySelector('#sp');if(sp){sp.value=A['o'+i]||'';sp.oninput=()=>{A['o'+i]=sp.value.trim();btn()}}
+if(q.t=='grid'){A[i]=A[i]||[];d.querySelectorAll('.gb button').forEach(x=>{x.onclick=()=>{A[i][+x.dataset.k]=F[x.dataset.j];paint();btn();beep(500+x.dataset.j*60,.05)}})}
+paint()})}
+function paint(){const q=Q[idx];if(!q)return;if(q.t=='one'){body.querySelectorAll('.row').forEach((r,k)=>r.classList.toggle('sel',A[idx]==q.o[k]));const sp=$('#sp');if(sp)sp.style.display=A[idx]=='Other'?'block':'none'}
+if(q.t=='grid')body.querySelectorAll('.gb button').forEach(x=>x.classList.toggle('on',(A[idx]||[])[+x.dataset.k]==F[x.dataset.j]))}
+function result(){const a=i=>A[i+1],mid=MID[Q[7].o.indexOf(a(6))],rate=a(7)/mid,sc=Math.min(100,Math.round(rate*6)),rk=rate<5?'BATTERY SIPPER':rate<10?'BALANCED USER':'POWER HOG',oth=i=>A[i+1]=='Other'?'Other: '+A['o'+(i+1)]:A[i+1];
+const rows=[['NAME',A[0]],['YEAR',a(0)],['CHARGES',a(1)+'x'],['USE WHILE CHARGING',a(2)],['BRAND',oth(3)],['MAIN ACTIVITY',oth(4)],['BATTERY LASTS',a(5)+' hrs'],['SCREEN-ON',a(6)],['BATTERY USED',a(7)+'%'],['BURN RATE','~'+rate.toFixed(1)+'% per hr'],['DRAIN TO LOW',a(9)],['IDLE DRAIN',a(10)],['PHONE AGE',a(11)],['BRIGHTNESS',a(12)],['SAVER MODE',a(13)],['CONNECTION',a(14)]];
+const txt='BEYOND THE BATTERY · GROUP 1 SURVEY\n'+rows.map(r=>r.join(': ')).join('\n')+'\nHABITS:\n'+Q[9].g.map((t,k)=>'- '+t+' → '+A[9][k]).join('\n');
+beep(988,.2);setTimeout(()=>beep(1318,.3),200);
+show(`<h2>High score!</h2><div class="sub">${rk} · burn meter ${sc}/100</div><div class="mt"><i id="mt"></i></div><div class="res">${rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div><div class="sub" style="margin-top:6px">${A[0]=='Anonymous'?'Thank you':'Thank you, '+A[0]}, for your time and valuable contribution! GG!</div><div class="hint" id="sv">SAVING YOUR ANSWERS...</div><div class="row m" id="cp" style="display:none">COPY ROW (BACKUP)</div>`,d=>{setTimeout(()=>$('#mt').style.width=sc+'%',100);confetti();const sv=d.querySelector('#sv'),cp=d.querySelector('#cp'),R=rec(rate,mid);
+cp.onclick=e=>{try{navigator.clipboard.writeText(Object.values(R).join('\t')).then(()=>e.target.textContent='COPIED! SEND TO GROUP')}catch(_){e.target.textContent='COPY BLOCKED'}beep(900)};
+save(R).then(ok=>{sv.style.animation='none';if(ok){sv.textContent='✔ ANSWERS RECORDED. THANK YOU!';sv.style.color='#58ff7a';beep(1200,.15)}else{sv.textContent='COULD NOT AUTO-SAVE. TAP COPY ROW & SEND TO GROUP 1.';sv.style.color=P.red;cp.style.display='block'}})})}
+function rec(rate,mid){const a=i=>A[i+1],o=i=>A[i+1]=='Other'?'Other: '+A['o'+(i+1)]:A[i+1],h=A[9]||[];return{submitted_at:new Date().toISOString(),name:A[0],year_level:a(0),times_charged:a(1),use_while_charging:a(2),brand:o(3),main_activity:o(4),battery_lasts_hrs:a(5),screen_on_range:a(6),screen_on_hrs_mid:mid,battery_used_pct:a(7),burn_rate_pct_per_hr:+rate.toFixed(2),habit_charge_heavy_use:h[0],habit_overnight_charge:h[1],habit_below_15:h[2],habit_max_brightness:h[3],habit_close_apps:h[4],habit_check_battery_usage:h[5],critical_low:a(9),idle_drain:a(10),phone_age:a(11),brightness:a(12),saver_mode:a(13),connection:a(14)}}
+async function save(R){if(!SHEET_URL||SHEET_URL.startsWith('PASTE'))return false;try{const c=new AbortController();setTimeout(()=>c.abort(),15000);await fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(R),signal:c.signal});return true}catch(e){return false}}
+function confetti(){const c=[P.sun,P.red,P.paper,'#4fb3a8'];for(let i=0;i<60;i++){const p=document.createElement('i');p.className='px';p.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${c[i%4]}`;document.body.appendChild(p);p.animate([{transform:'translate(0,0)'},{transform:`translate(${(Math.random()-.5)*220}px,${innerHeight+20}px) rotate(180deg)`}],{duration:1400+Math.random()*1600,easing:'steps(14)',delay:Math.random()*600,fill:'forwards'}).onfinish=()=>p.remove()}}
+$('#bA').onclick=()=>go(1);$('#bB').onclick=()=>go(-1);
+$('#bM').onclick=e=>{snd=!snd;e.target.textContent='SOUND: '+(snd?'ON':'OFF');beep(700)};
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.key=='Enter'||e.key=='ArrowRight')go(1);else if(e.key=='ArrowLeft'||e.key=='Backspace')go(-1)});
+view();draw();
+</script></body></html>
