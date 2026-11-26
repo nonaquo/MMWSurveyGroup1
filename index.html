@@ -172,32 +172,63 @@ function result(){saved=false;const a=i=>A[i+1],mid=MID[Q[7].o.indexOf(a(6))],ra
 const rows=[['NAME',A[0]],['YEAR',a(0)],['CHARGES',a(1)+'x'],['USE WHILE CHARGING',a(2)],['BRAND',oth(3)],['MAIN ACTIVITY',oth(4)],['BATTERY LASTS',a(5)+' hrs'],['SCREEN-ON',a(6)],['BATTERY USED',a(7)+'%'],['BURN RATE','~'+rate.toFixed(1)+'% per hr'],['DRAIN TO LOW',a(9)],['IDLE DRAIN',a(10)],['PHONE AGE',a(11)],['BRIGHTNESS',a(12)],['SAVER MODE',a(13)],['CONNECTION',a(14)]];
 const txt='BEYOND THE BATTERY · GROUP 1 SURVEY\n'+rows.map(r=>r.join(': ')).join('\n')+'\nHABITS:\n'+Q[9].g.map((t,k)=>'- '+t+' → '+A[9][k]).join('\n');
 beep(988,.2);setTimeout(()=>beep(1318,.3),200);
-show(`<h2>High score!</h2><div class="sub">${rk} · burn meter ${sc}/100</div><div class="mt"><i id="mt"></i></div><div class="res">${rows.map(r=>`<div><span>${r[0]}</span><b>${escapeHTML(r[1])}</b></div>`).join('')}</div><div class="sub" style="margin-top:6px">${A[0]=='Anonymous'?'Thank you':'Thank you, '+escapeHTML(A[0])}, for your time and valuable contribution! GG!</div><div class="hint" id="sv">SAVING YOUR ANSWERS...</div><div class="row m" id="retry" style="display:none">RETRY SAVE</div><div class="row m" id="cp" style="display:none">COPY ROW (BACKUP)</div>`,d=>{setTimeout(()=>$('#mt').style.width=sc+'%',100);confetti();const sv=d.querySelector('#sv'),cp=d.querySelector('#cp'),R=rec(rate,mid);
+show(`<h2>High score!</h2><div class="sub">${rk} · burn meter ${sc}/100</div><div class="mt"><i id="mt"></i></div><div class="res">${rows.map(r=>`<div><span>${r[0]}</span><b>${escapeHTML(r[1])}</b></div>`).join('')}</div><div class="sub" style="margin-top:6px">${A[0]=='Anonymous'?'Thank you':'Thank you, '+escapeHTML(A[0])}, for your time and valuable contribution! GG!</div><div class="hint" id="sv">SAVING YOUR ANSWERS...</div><div class="sub" id="saveDetail" style="display:none;font-size:17px;overflow-wrap:anywhere;user-select:text"></div><div class="row m" id="retry" style="display:none">RETRY SAVE</div><div class="row m" id="cp" style="display:none">COPY ROW (BACKUP)</div><a id="checkEndpoint" href="${SHEET_URL}" target="_blank" rel="noopener noreferrer" style="display:none;color:var(--sun);font-size:17px;margin-top:8px">CHECK GOOGLE CONNECTION ↗</a>`,d=>{setTimeout(()=>$('#mt').style.width=sc+'%',100);confetti();const sv=d.querySelector('#sv'),cp=d.querySelector('#cp'),R=rec(rate,mid);
 R.submission_id=newId();
-const retry=d.querySelector('#retry'),next=$('#bA');
+const retry=d.querySelector('#retry'),next=$('#bA'),detail=d.querySelector('#saveDetail'),check=d.querySelector('#checkEndpoint');
 cp.onclick=async e=>{try{await navigator.clipboard.writeText(Object.values(R).join('\t'));cp.textContent='COPIED! SEND TO GROUP'}catch(_){const t=document.createElement('textarea');t.value=Object.values(R).join('\t');t.style.cssText='width:100%;height:70px';d.appendChild(t);t.focus();t.select();cp.textContent='SELECT AND COPY THE ROW BELOW'}beep(900)};
-async function attempt(){if(saving)return;saving=true;next.disabled=true;next.classList.add('off');retry.style.display='none';cp.style.display='none';sv.style.color=P.sun;sv.style.animation='none';sv.textContent='SAVING AND VERIFYING YOUR ANSWERS...';
-try{saved=await save(R)}catch(e){console.error('Submission failed',e);saved=false}finally{saving=false;next.disabled=false;btn()}
-if(saved){sv.textContent='✔ ANSWERS RECORDED. THANK YOU!';sv.style.color='#58ff7a';beep(1200,.15)}else{sv.textContent='SAVE NOT CONFIRMED. RETRY OR COPY YOUR ANSWERS.';sv.style.color=P.red;retry.style.display='block';cp.style.display='block'}}
+async function attempt(){if(saving)return;saving=true;detail.style.display='none';detail.textContent='';check.style.display='none';next.disabled=true;next.classList.add('off');retry.style.display='none';cp.style.display='none';sv.style.color=P.sun;sv.style.animation='none';sv.textContent='SAVING AND VERIFYING YOUR ANSWERS...';
+try{saved=await save(R)}catch(e){console.error('Submission failed',e);saved=false;detail.textContent=e.message||'Unknown submission error';detail.style.display='block'}finally{saving=false;next.disabled=false;btn()}
+if(saved){sv.textContent='✔ ANSWERS RECORDED. THANK YOU!';sv.style.color='#58ff7a';beep(1200,.15)}else{sv.textContent='SAVE NOT CONFIRMED. RETRY OR COPY YOUR ANSWERS.';sv.style.color=P.red;retry.style.display='block';cp.style.display='block';check.style.display='block'}}
 retry.onclick=attempt;attempt()})}
 function rec(rate,mid){const a=i=>A[i+1],o=i=>A[i+1]=='Other'?'Other: '+A['o'+(i+1)]:A[i+1],h=A[9]||[];return{submitted_at:new Date().toISOString(),name:A[0],year_level:a(0),times_charged:a(1),use_while_charging:a(2),brand:o(3),main_activity:o(4),battery_lasts_hrs:a(5),screen_on_range:a(6),screen_on_hrs_mid:mid,battery_used_pct:a(7),burn_rate_pct_per_hr:+rate.toFixed(2),habit_charge_heavy_use:h[0],habit_overnight_charge:h[1],habit_below_15:h[2],habit_max_brightness:h[3],habit_close_apps:h[4],habit_check_battery_usage:h[5],critical_low:a(9),idle_drain:a(10),phone_age:a(11),brightness:a(12),saver_mode:a(13),connection:a(14)}}
-// A no-CORS POST can send data, but its response is opaque. Check a separate
-// read-only receipt endpoint before reporting success to the respondent.
+// Prefer a readable JSON acknowledgement; fall back to a read-only receipt
+// when a browser cannot read the cross-origin response. Never assume a save.
 function receipt(id){return new Promise(resolve=>{
- const callback='surveyReceipt_'+newId(),script=document.createElement('script');let timer;
- function finish(value){clearTimeout(timer);delete window[callback];script.remove();resolve(value)}
- window[callback]=data=>finish(data&&data.recorded===true);
- script.onerror=()=>finish(false);timer=setTimeout(()=>finish(false),8000);
+ const callback='surveyReceipt_'+newId(),script=document.createElement('script');let timer,done=false;
+ function finish(value){if(done)return;done=true;clearTimeout(timer);delete window[callback];script.remove();resolve(value)}
+ window[callback]=data=>finish(data&&typeof data.recorded==='boolean'?data:null);
+ script.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),6500);
  const url=new URL(SHEET_URL);url.searchParams.set('id',id);url.searchParams.set('callback',callback);
  script.src=url.toString();document.head.appendChild(script);
 })}
+async function postSurvey(R,mode){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+ try{
+  const response=await fetch(SHEET_URL,{method:'POST',mode,credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(R),signal:controller.signal});
+  if(mode==='no-cors')return null;
+  if(!response.ok)throw new Error('Google returned HTTP '+response.status);
+  const text=await response.text();let data;
+  try{data=JSON.parse(text)}catch(_){throw new Error('Google returned a non-JSON response. Check deployment access and version.')}
+  if(data&&data.ok===true)return {ok:true};
+  if(data&&data.ok===false)return {ok:false,error:String(data.error||data.message||'Google rejected the submission.')};
+  throw new Error('Unexpected server response. Check the deployed Apps Script version.');
+ }finally{clearTimeout(timer)}
+}
 async function save(R){
- if(!SHEET_URL||SHEET_URL.startsWith('PASTE'))return false;
- const c=new AbortController(),timer=setTimeout(()=>c.abort(),18000);
- try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(R),signal:c.signal})}
- catch(e){console.warn('POST delivery uncertain; checking receipt.',e)}finally{clearTimeout(timer)}
- for(let i=0;i<3;i++){if(await receipt(R.submission_id))return true;if(i<2)await new Promise(r=>setTimeout(r,1200))}
- return false;
+ if(!SHEET_URL||SHEET_URL.startsWith('PASTE'))throw new Error('Missing Apps Script URL.');
+ let firstError;
+ try{
+  const result=await postSurvey(R,'cors');
+  if(result.ok)return true;
+  throw Object.assign(new Error(result.error),{serverRejected:true});
+ }catch(e){if(e.serverRejected)throw e;firstError=e;console.warn('Direct response unavailable:',e)}
+ // A POST can succeed even when its acknowledgement is blocked by CORS.
+ let status=await receipt(R.submission_id);
+ if(status&&status.recorded)return true;
+ if(status&&status.error)throw new Error('Google could not check the spreadsheet. See Apps Script Executions.');
+ // Only retry automatically when the current backend confirms this ID is absent.
+ // Reuse the same ID so a late first write cannot produce a duplicate.
+ if(status&&status.recorded===false){
+  try{await postSurvey(R,'no-cors')}catch(e){console.warn('Fallback POST uncertain:',e)}
+  for(let i=0;i<3;i++){
+   if(i)await new Promise(r=>setTimeout(r,1000));
+   status=await receipt(R.submission_id);
+   if(status&&status.recorded)return true;
+   if(status&&status.error)throw new Error('Google could not check the spreadsheet. See Apps Script Executions.');
+  }
+  if(status&&status.recorded===false)throw new Error('Google endpoint reached, but no matching row was found. Check doPost in Apps Script Executions.');
+ }
+ throw new Error('Google confirmation unavailable. '+(firstError.name==='AbortError'?'Request timed out.':firstError.message==='Failed to fetch'?'Check anonymous web app access, deployment URL, or browser/network restrictions.':firstError.message));
 }
 function confetti(){const c=[P.sun,P.red,P.paper,'#4fb3a8'];for(let i=0;i<60;i++){const p=document.createElement('i');p.className='px';p.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${c[i%4]}`;document.body.appendChild(p);p.animate([{transform:'translate(0,0)'},{transform:`translate(${(Math.random()-.5)*220}px,${innerHeight+20}px) rotate(180deg)`}],{duration:1400+Math.random()*1600,easing:'steps(14)',delay:Math.random()*600,fill:'forwards'}).onfinish=()=>p.remove()}}
 $('#bA').onclick=()=>go(1);$('#bB').onclick=()=>go(-1);
