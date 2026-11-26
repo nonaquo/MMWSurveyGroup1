@@ -117,7 +117,7 @@ const Q=[
 {t:'one',h:'Connection',s:'15. What type of internet connection do you primarily use?',o:['Wi-Fi','Mobile Data (4G/LTE)','Mobile Data (5G)','Both Wi-Fi and Mobile Data','Neither (Offline)']}];
 const MID=[2,4,7,10];
 const A={},$=s=>document.querySelector(s),body=$('#body'),P={ink:'#14232b',mid:'#2f6f6a',sun:'#f0b847',paper:'#f7edd3',red:'#d94f30'};
-let idx=-1,busy=false,tn=0,snd=true,ac,hop=0;
+let idx=-1,busy=false,tn=0,snd=true,ac,hop=0,saving=false,saved=false;
 function beep(f=520,d=.07,t='square'){if(!snd)return;try{ac=ac||new(AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const ok=i=>{const q=Q[i],a=A[i];if(q.t=='grid')return a&&q.g.every((_,k)=>a[k]);if(a===undefined||a==='')return false;if(q.other&&a==='Other')return !!A['o'+i];return true};
 /* scene */
@@ -145,10 +145,10 @@ requestAnimationFrame(draw)}
 /* views */
 function show(html,fn){const o=body.firstElementChild,n=tn++%10;const put=()=>{body.innerHTML='';const d=document.createElement('div');d.className='pg e'+n;d.innerHTML=html;body.appendChild(d);busy=false;fn&&fn(d)};if(o){busy=true;o.className='pg x'+((tn+3)%10);setTimeout(put,460)}else put()}
 function typeH(el,t){let i=0;el.textContent='';const iv=setInterval(()=>{el.textContent=t.slice(0,++i);if(i%2)beep(260+Math.random()*180,.02);if(i>=t.length)clearInterval(iv)},26)}
-function btn(){const b=$('#bA'),last=idx==Q.length-1;b.textContent=idx<0?'START ▶':last?'FINISH ★':idx>=Q.length?'RESTART ↻':'NEXT ▶';const r=idx<0||idx>=Q.length||ok(idx);b.classList.toggle('off',!r);b.classList.toggle('rdy',r);$('#bB').style.visibility=idx<0?'hidden':'visible'}
+function btn(){const b=$('#bA'),last=idx==Q.length-1;b.textContent=idx<0?'START ▶':last?'FINISH ★':idx>=Q.length?'RESTART ↻':'NEXT ▶';const r=idx<0||idx>=Q.length||ok(idx);b.classList.toggle('off',!r);b.classList.toggle('rdy',r);$('#bB').style.visibility=idx<0||idx>=Q.length?'hidden':'visible'}
 function view(){btn();if(idx<0)intro();else if(idx>=Q.length)result();else ask()}
-function go(d){if(busy)return;if(d>0&&idx>=0&&idx<Q.length&&!ok(idx)){const b=$('#bA');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),300);beep(150,.15,'sawtooth');return}
-if(d>0&&idx>=Q.length){for(const k in A)delete A[k];idx=-1;bl=100;px=8;hop=12;beep(500);return view()}
+function go(d){if(busy||saving)return;if(idx>=Q.length&&d<0)return;if(d>0&&idx>=0&&idx<Q.length&&!ok(idx)){const b=$('#bA');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),300);beep(150,.15,'sawtooth');return}
+if(d>0&&idx>=Q.length){if(!saved&&!confirm('Your answers have not been confirmed in Google Sheets. Restart anyway?'))return; saved=false;for(const k in A)delete A[k];idx=-1;bl=100;px=8;hop=12;beep(500);return view()}
 const n=idx+d;if(n<-1||n>Q.length)return;idx=n;hop=12;beep(d>0?780:420,.1);view()}
 function intro(){show(`<h2 style="font-size:19px;line-height:1.25;text-shadow:2px 2px 0 var(--red)">Beyond the Battery</h2><div class="sub" style="font-size:17px">A Statistical Analysis of the Relationship Between Smartphone Screen Time and Battery Consumption Among College Students</div><div class="scroll"><p>Good day!</p><p>Our group would like to conduct a statistical investigation entitled “Beyond the Battery: A Statistical Analysis of the Relationship Between Smartphone Screen Time and Battery Consumption Among College Students.”</p><p>This survey aims to gather information about college students’ smartphone usage habits, particularly their average daily screen time and the amount of battery consumed during regular smartphone use. It seeks to determine how many hours students spend using their smartphones daily and examine their battery consumption patterns throughout the day. Furthermore, this study aims to explore whether there is a significant relationship between the duration of smartphone screen time and the rate of battery consumption among college students.</p><p>The responses will be utilized for the application of descriptive statistics, normal distribution, correlation, and linear regression as part of our academic requirements.</p><p>Participation in this survey is entirely voluntary. All information provided will be treated confidentially and used strictly for academic purposes only. We kindly ask you to answer each question honestly and provide information based on your actual smartphone usage and battery consumption experiences.</p><p>Your participation and cooperation are greatly appreciated.</p><p>Thank you for your time and valuable contribution!</p><p style="color:var(--sun)">— Group 1</p></div><div class="hint">▼ SCROLL TO READ, THEN PRESS START ▼</div>`)}
 function ask(){const i=idx,q=Q[i];let b='';
@@ -163,18 +163,42 @@ if(q.t=='range'){const r=d.querySelector('#rg'),v=d.querySelector('#rv'),set=x=>
 d.querySelectorAll('.row[data-k]').forEach(r=>r.onclick=()=>{A[i]=q.o[r.dataset.k];paint();btn();hop=10;beep(660,.1);if(q.other&&A[i]=='Other')d.querySelector('#sp').focus()});
 const sp=d.querySelector('#sp');if(sp){sp.value=A['o'+i]||'';sp.oninput=()=>{A['o'+i]=sp.value.trim();btn()}}
 if(q.t=='grid'){A[i]=A[i]||[];d.querySelectorAll('.gb button').forEach(x=>{x.onclick=()=>{A[i][+x.dataset.k]=F[x.dataset.j];paint();btn();beep(500+x.dataset.j*60,.05)}})}
-paint()})}
+paint();btn()})}
 function paint(){const q=Q[idx];if(!q)return;if(q.t=='one'){body.querySelectorAll('.row').forEach((r,k)=>r.classList.toggle('sel',A[idx]==q.o[k]));const sp=$('#sp');if(sp)sp.style.display=A[idx]=='Other'?'block':'none'}
 if(q.t=='grid')body.querySelectorAll('.gb button').forEach(x=>x.classList.toggle('on',(A[idx]||[])[+x.dataset.k]==F[x.dataset.j]))}
-function result(){const a=i=>A[i+1],mid=MID[Q[7].o.indexOf(a(6))],rate=a(7)/mid,sc=Math.min(100,Math.round(rate*6)),rk=rate<5?'BATTERY SIPPER':rate<10?'BALANCED USER':'POWER HOG',oth=i=>A[i+1]=='Other'?'Other: '+A['o'+(i+1)]:A[i+1];
+function escapeHTML(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function newId(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')}
+function result(){saved=false;const a=i=>A[i+1],mid=MID[Q[7].o.indexOf(a(6))],rate=a(7)/mid,sc=Math.min(100,Math.round(rate*6)),rk=rate<5?'BATTERY SIPPER':rate<10?'BALANCED USER':'POWER HOG',oth=i=>A[i+1]=='Other'?'Other: '+A['o'+(i+1)]:A[i+1];
 const rows=[['NAME',A[0]],['YEAR',a(0)],['CHARGES',a(1)+'x'],['USE WHILE CHARGING',a(2)],['BRAND',oth(3)],['MAIN ACTIVITY',oth(4)],['BATTERY LASTS',a(5)+' hrs'],['SCREEN-ON',a(6)],['BATTERY USED',a(7)+'%'],['BURN RATE','~'+rate.toFixed(1)+'% per hr'],['DRAIN TO LOW',a(9)],['IDLE DRAIN',a(10)],['PHONE AGE',a(11)],['BRIGHTNESS',a(12)],['SAVER MODE',a(13)],['CONNECTION',a(14)]];
 const txt='BEYOND THE BATTERY · GROUP 1 SURVEY\n'+rows.map(r=>r.join(': ')).join('\n')+'\nHABITS:\n'+Q[9].g.map((t,k)=>'- '+t+' → '+A[9][k]).join('\n');
 beep(988,.2);setTimeout(()=>beep(1318,.3),200);
-show(`<h2>High score!</h2><div class="sub">${rk} · burn meter ${sc}/100</div><div class="mt"><i id="mt"></i></div><div class="res">${rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div><div class="sub" style="margin-top:6px">${A[0]=='Anonymous'?'Thank you':'Thank you, '+A[0]}, for your time and valuable contribution! GG!</div><div class="hint" id="sv">SAVING YOUR ANSWERS...</div><div class="row m" id="cp" style="display:none">COPY ROW (BACKUP)</div>`,d=>{setTimeout(()=>$('#mt').style.width=sc+'%',100);confetti();const sv=d.querySelector('#sv'),cp=d.querySelector('#cp'),R=rec(rate,mid);
-cp.onclick=e=>{try{navigator.clipboard.writeText(Object.values(R).join('\t')).then(()=>e.target.textContent='COPIED! SEND TO GROUP')}catch(_){e.target.textContent='COPY BLOCKED'}beep(900)};
-save(R).then(ok=>{sv.style.animation='none';if(ok){sv.textContent='✔ ANSWERS RECORDED. THANK YOU!';sv.style.color='#58ff7a';beep(1200,.15)}else{sv.textContent='COULD NOT AUTO-SAVE. TAP COPY ROW & SEND TO GROUP 1.';sv.style.color=P.red;cp.style.display='block'}})})}
+show(`<h2>High score!</h2><div class="sub">${rk} · burn meter ${sc}/100</div><div class="mt"><i id="mt"></i></div><div class="res">${rows.map(r=>`<div><span>${r[0]}</span><b>${escapeHTML(r[1])}</b></div>`).join('')}</div><div class="sub" style="margin-top:6px">${A[0]=='Anonymous'?'Thank you':'Thank you, '+escapeHTML(A[0])}, for your time and valuable contribution! GG!</div><div class="hint" id="sv">SAVING YOUR ANSWERS...</div><div class="row m" id="retry" style="display:none">RETRY SAVE</div><div class="row m" id="cp" style="display:none">COPY ROW (BACKUP)</div>`,d=>{setTimeout(()=>$('#mt').style.width=sc+'%',100);confetti();const sv=d.querySelector('#sv'),cp=d.querySelector('#cp'),R=rec(rate,mid);
+R.submission_id=newId();
+const retry=d.querySelector('#retry'),next=$('#bA');
+cp.onclick=async e=>{try{await navigator.clipboard.writeText(Object.values(R).join('\t'));cp.textContent='COPIED! SEND TO GROUP'}catch(_){const t=document.createElement('textarea');t.value=Object.values(R).join('\t');t.style.cssText='width:100%;height:70px';d.appendChild(t);t.focus();t.select();cp.textContent='SELECT AND COPY THE ROW BELOW'}beep(900)};
+async function attempt(){if(saving)return;saving=true;next.disabled=true;next.classList.add('off');retry.style.display='none';cp.style.display='none';sv.style.color=P.sun;sv.style.animation='none';sv.textContent='SAVING AND VERIFYING YOUR ANSWERS...';
+try{saved=await save(R)}catch(e){console.error('Submission failed',e);saved=false}finally{saving=false;next.disabled=false;btn()}
+if(saved){sv.textContent='✔ ANSWERS RECORDED. THANK YOU!';sv.style.color='#58ff7a';beep(1200,.15)}else{sv.textContent='SAVE NOT CONFIRMED. RETRY OR COPY YOUR ANSWERS.';sv.style.color=P.red;retry.style.display='block';cp.style.display='block'}}
+retry.onclick=attempt;attempt()})}
 function rec(rate,mid){const a=i=>A[i+1],o=i=>A[i+1]=='Other'?'Other: '+A['o'+(i+1)]:A[i+1],h=A[9]||[];return{submitted_at:new Date().toISOString(),name:A[0],year_level:a(0),times_charged:a(1),use_while_charging:a(2),brand:o(3),main_activity:o(4),battery_lasts_hrs:a(5),screen_on_range:a(6),screen_on_hrs_mid:mid,battery_used_pct:a(7),burn_rate_pct_per_hr:+rate.toFixed(2),habit_charge_heavy_use:h[0],habit_overnight_charge:h[1],habit_below_15:h[2],habit_max_brightness:h[3],habit_close_apps:h[4],habit_check_battery_usage:h[5],critical_low:a(9),idle_drain:a(10),phone_age:a(11),brightness:a(12),saver_mode:a(13),connection:a(14)}}
-async function save(R){if(!SHEET_URL||SHEET_URL.startsWith('PASTE'))return false;try{const c=new AbortController();setTimeout(()=>c.abort(),15000);await fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(R),signal:c.signal});return true}catch(e){return false}}
+// A no-CORS POST can send data, but its response is opaque. Check a separate
+// read-only receipt endpoint before reporting success to the respondent.
+function receipt(id){return new Promise(resolve=>{
+ const callback='surveyReceipt_'+newId(),script=document.createElement('script');let timer;
+ function finish(value){clearTimeout(timer);delete window[callback];script.remove();resolve(value)}
+ window[callback]=data=>finish(data&&data.recorded===true);
+ script.onerror=()=>finish(false);timer=setTimeout(()=>finish(false),8000);
+ const url=new URL(SHEET_URL);url.searchParams.set('id',id);url.searchParams.set('callback',callback);
+ script.src=url.toString();document.head.appendChild(script);
+})}
+async function save(R){
+ if(!SHEET_URL||SHEET_URL.startsWith('PASTE'))return false;
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),18000);
+ try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(R),signal:c.signal})}
+ catch(e){console.warn('POST delivery uncertain; checking receipt.',e)}finally{clearTimeout(timer)}
+ for(let i=0;i<3;i++){if(await receipt(R.submission_id))return true;if(i<2)await new Promise(r=>setTimeout(r,1200))}
+ return false;
+}
 function confetti(){const c=[P.sun,P.red,P.paper,'#4fb3a8'];for(let i=0;i<60;i++){const p=document.createElement('i');p.className='px';p.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${c[i%4]}`;document.body.appendChild(p);p.animate([{transform:'translate(0,0)'},{transform:`translate(${(Math.random()-.5)*220}px,${innerHeight+20}px) rotate(180deg)`}],{duration:1400+Math.random()*1600,easing:'steps(14)',delay:Math.random()*600,fill:'forwards'}).onfinish=()=>p.remove()}}
 $('#bA').onclick=()=>go(1);$('#bB').onclick=()=>go(-1);
 $('#bM').onclick=e=>{snd=!snd;e.target.textContent='SOUND: '+(snd?'ON':'OFF');beep(700)};
